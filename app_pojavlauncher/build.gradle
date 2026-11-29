@@ -2,7 +2,9 @@ plugins {
     id 'com.android.application' version '8.7.2'
 }
 
-static def getDate() { return new Date().format('yyyyMMdd') }
+static def getDate() {
+    return new Date().format('yyyyMMdd')
+}
 
 static def getDateSeconds() {
     if (System.getenv("GITHUB_ACTIONS") == "true") {
@@ -13,10 +15,8 @@ static def getDateSeconds() {
 }
 
 def getVersionName = {
-    // Get the last version tag, as well as the short head of the last commit
     ByteArrayOutputStream TAG = new ByteArrayOutputStream()
     ByteArrayOutputStream BRANCH = new ByteArrayOutputStream()
-    // Used by the fallback for github actions
     ByteArrayOutputStream TAG_PART_COMMIT = new ByteArrayOutputStream()
     String TAG_STRING
 
@@ -26,13 +26,12 @@ def getVersionName = {
             ignoreExitValue true
             standardOutput = TAG
         } catch (Exception e) {
-            e.printStackTrace();
+            e.printStackTrace()
         }
     }
 
     if (TAG.toString() == "") {
         exec {
-            // Fallback for action builds
             try {
                 commandLine 'git', 'describe', '--always', '--tags'
                 ignoreExitValue true
@@ -42,18 +41,14 @@ def getVersionName = {
         }
     }
 
-
-    if(TAG.toString() != ""){
+    if (TAG.toString() != "") {
         TAG_STRING = TAG.toString()
-    }else {
-        if(TAG_PART_COMMIT.toString().trim() == ""){
-             //Fallback no repo
+    } else {
+        if (TAG_PART_COMMIT.toString().trim() == "") {
             return ("LOCAL-" + "${getDate()}")
-        }else {
-            // Used by github actions
-            TAG_STRING =  'gladiolus-' + "${getDate()}" + "-" + TAG_PART_COMMIT.toString().trim()
+        } else {
+            TAG_STRING = 'gladiolus-' + "${getDate()}" + "-" + TAG_PART_COMMIT.toString().trim()
         }
-
     }
 
     exec {
@@ -62,7 +57,7 @@ def getVersionName = {
             ignoreExitValue true
             standardOutput = BRANCH
         } catch (Exception e) {
-            e.printStackTrace();
+            e.printStackTrace()
         }
     }
 
@@ -70,14 +65,16 @@ def getVersionName = {
 }
 
 def getCFApiKey = {
-    String key = System.getenv("CURSEFORGE_API_KEY");
-    if(key != null) return key;
-    File curseforgeKeyFile = new File("./curseforge_key.txt");
-    if(curseforgeKeyFile.canRead() && curseforgeKeyFile.isFile()) {
-        return curseforgeKeyFile.text;
+    String key = System.getenv("CURSEFORGE_API_KEY")
+    if (key != null) return key
+
+    File curseforgeKeyFile = new File("./curseforge_key.txt")
+    if (curseforgeKeyFile.canRead() && curseforgeKeyFile.isFile()) {
+        return curseforgeKeyFile.text
     }
-    logger.warn('BUILD: You have no CurseForge key, the curseforge api will get disabled !');
-    return "DUMMY";
+
+    logger.warn('BUILD: You have no CurseForge key, the curseforge api will get disabled !')
+    return "DUMMY"
 }
 
 configurations {
@@ -103,6 +100,7 @@ android {
             keyAlias "androiddebugkey"
             keyPassword "android"
         }
+
         googlePlayBuild {
             storeFile file("upload.jks")
             storePassword System.getenv("GPLAY_KEYSTORE_PASSWORD")
@@ -117,7 +115,7 @@ android {
         targetSdkVersion 34
         versionCode getDateSeconds()
         versionName getVersionName()
-        multiDexEnabled true //important
+        multiDexEnabled true
         resValue 'string', 'curseforge_api_key', getCFApiKey()
     }
 
@@ -132,26 +130,25 @@ android {
             resValue 'string', 'storageProviderAuthorities', 'net.kdt.pojavlaunch.scoped.gamefolder.debug'
             resValue 'string', 'shareProviderAuthority', 'net.kdt.pojavlaunch.scoped.controlfolder.debug'
         }
+
         proguard {
             initWith debug
             minifyEnabled true
             shrinkResources true
         }
+
         proguardNoDebug {
             initWith proguard
             debuggable false
         }
 
         release {
-            // Don't set to true or java.awt will be a.a or something similar.
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
-            // defaultConfig already set
-            // multiDexEnabled = true
-            // debuggable = true
             resValue 'string', 'storageProviderAuthorities', 'net.kdt.pojavlaunch.scoped.gamefolder'
             resValue 'string', 'application_package', 'net.kdt.pojavlaunch'
         }
+
         gplay {
             initWith release
             signingConfig signingConfigs.googlePlayBuild
@@ -177,6 +174,16 @@ android {
         }
     }
 
+    // Four separate APKs for different CPU architectures
+    splits {
+        abi {
+            enable true
+            reset()
+            include 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
+            universalApk false
+        }
+    }
+
     packagingOptions {
         jniLibs {
             useLegacyPackaging = true
@@ -193,20 +200,20 @@ android {
 }
 
 afterEvaluate {
-    // Explicit dependencies for which the apk relies on
-    tasks.mergeDebugAssets.dependsOn(":forge_installer:jar", ":arc_dns_injector:jar", ":jre_lwjgl3glfw:jar")
+    tasks.mergeDebugAssets.dependsOn(
+        ":forge_installer:jar",
+        ":arc_dns_injector:jar",
+        ":jre_lwjgl3glfw:jar"
+    )
 }
 
 dependencies {
     implementation 'javax.annotation:javax.annotation-api:1.3.2'
     implementation 'commons-codec:commons-codec:1.15'
-    // implementation 'com.wu-man:android-bsf-api:3.1.3'
     implementation 'androidx.preference:preference:1.2.0'
-    //implementation 'androidx.core:core:1.7.0'
     implementation 'androidx.drawerlayout:drawerlayout:1.2.0'
     implementation 'androidx.viewpager2:viewpager2:1.1.0-beta01'
     implementation 'androidx.annotation:annotation:1.5.0'
-
     implementation "androidx.constraintlayout:constraintlayout:2.1.4"
 
     implementation 'com.github.duanhong169:checkerboarddrawable:1.0.2'
@@ -216,16 +223,9 @@ dependencies {
     implementation 'com.github.Mathias-Boulay:android_gamepad_remapper:2.0.3'
     implementation 'com.github.Mathias-Boulay:virtual-joystick-android:1.14'
 
-    // implementation 'com.intuit.sdp:sdp-android:1.0.5'
-    // implementation 'com.intuit.ssp:ssp-android:1.0.5'
-
     implementation 'org.tukaani:xz:1.8'
-    // Our version of exp4j can be built from source at
-    // https://github.com/PojavLauncherTeam/exp4j
     implementation 'net.sourceforge.htmlcleaner:htmlcleaner:2.6.1'
     implementation 'com.bytedance:bytehook:1.0.9'
-
-    // implementation 'net.sourceforge.streamsupport:streamsupport-cfuture:1.7.0'
 
     implementation fileTree(dir: 'libs', include: ['*.jar', '*.aar'])
 }
