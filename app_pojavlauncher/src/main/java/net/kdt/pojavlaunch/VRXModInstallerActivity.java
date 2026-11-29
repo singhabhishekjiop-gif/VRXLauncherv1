@@ -171,7 +171,12 @@ public class VRXModInstallerActivity extends BaseActivity {
         worker.execute(() -> {
             File destination = null;
             try {
-                String versionFilter = minecraftVersion == null ? "" : "?game_versions=" + URLEncoder.encode("[\"" + minecraftVersion + "\"]", "UTF-8");
+                StringBuilder versionFilter = new StringBuilder("?");
+                if (minecraftVersion != null) versionFilter.append("game_versions=").append(URLEncoder.encode("[\"" + minecraftVersion + "\"]", "UTF-8"));
+                if (!selectedLoader.isEmpty()) {
+                    if (versionFilter.length() > 1) versionFilter.append("&");
+                    versionFilter.append("loaders=").append(URLEncoder.encode("[\"" + selectedLoader + "\"]", "UTF-8"));
+                }
                 JSONArray versions = getArray("https://api.modrinth.com/v2/project/" + projectId + "/version" + (versionFilter.length() > 1 ? versionFilter.toString() : ""));
                 JSONObject selectedFile = null;
                 for (int i = 0; i < versions.length() && selectedFile == null; i++) {
