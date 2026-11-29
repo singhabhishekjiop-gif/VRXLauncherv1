@@ -1,19 +1,12 @@
-
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- VRX Blood Red & Black Edition -->
-
-    <color name="control_button_color">#66B00020</color>
-    <color name="control_button_pressed_color">#99B00020</color>
-
-    <color name="minebutton_color">#B00020</color>
-
-    <color name="background_app">#101010</color>
-    <color name="divider">#66500010</color>
-    <color name="background_overlay">#CC000000</color>
-    <color name="background_status_bar">#080808</color>
-    <color name="background_bottom_bar">#151515</color>
-
-    <color name="primary_text">#FFFFFF</color>
-    <color name="secondary_text">#E00025</color>
+<color name="control_button_color">#66B00020</color>
+<color name="control_button_pressed_color">#99B00020</color>
+<color name="minebutton_color">#B00020</color>
+<color name="background_app">#101010</color>
+<color name="divider">#66500010</color>
+<color name="background_overlay">#CC000000</color>
+<color name="background_status_bar">#080808</color>
+<color name="background_bottom_bar">#151515</color>
+<color name="primary_text">#FFFFFF</color>
+<color name="secondary_text">#E00025</color>
 </resources>
