@@ -238,11 +238,15 @@ public class VRXModInstallerActivity extends BaseActivity {
         connection.setConnectTimeout(15000);
         connection.setReadTimeout(20000);
         connection.setRequestProperty("User-Agent", "VRXLauncher/1.0 (Android mod installer)");
-        try (InputStream in = connection.getInputStream(); java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
-            byte[] buffer = new byte[8192];
-            int count;
-            while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
-            return out.toString("UTF-8");
+        try {
+            int code = connection.getResponseCode();
+            if (code < 200 || code >= 300) throw new Exception("Modrinth HTTP " + code);
+            try (InputStream in = connection.getInputStream(); java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
+                byte[] buffer = new byte[8192];
+                int count;
+                while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+                return out.toString("UTF-8");
+            }
         } finally {
             connection.disconnect();
         }
@@ -253,11 +257,30 @@ public class VRXModInstallerActivity extends BaseActivity {
         connection.setConnectTimeout(15000);
         connection.setReadTimeout(30000);
         connection.setRequestProperty("User-Agent", "VRXLauncher/1.0");
-        try (InputStream in = new BufferedInputStream(connection.getInputStream());
-             FileOutputStream out = new FileOutputStream(destination)) {
-            byte[] buffer = new byte[16384];
-            int count;
-            while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+        File temporary = new File(destination.getParentFile(), destination.getName() + ".part");
+        try {
+            int code = connection.getResponseCode();
+            if (code < 200 || code >= 300) throw new Exception("Download HTTP " + code);
+            try (InputStream in = new BufferedInputStream(connection.getInputStream());
+                 FileOutputStream out = new FileOutputStream(temporary)) {
+                byte[] buffer = new byte[16384];
+                int count;
+                while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+                out.getFD().sync();
+            }
+            if (!temporary.isFile() || temporary.length() == 0) throw new Exception("Downloaded file is empty");
+            if (!temporary.renameTo(destination)) {
+                try (InputStream in = new java.io.FileInputStream(temporary);
+                     FileOutputStream out = new FileOutputStream(destination)) {
+                    byte[] buffer = new byte[16384];
+                    int count;
+                    while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+                }
+                if (!temporary.delete()) temporary.deleteOnExit();
+            }
+        } catch (Exception e) {
+            temporary.delete();
+            throw e;
         } finally {
             connection.disconnect();
         }
