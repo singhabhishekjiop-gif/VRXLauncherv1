@@ -38,6 +38,26 @@ public class VRXModInstallerActivity extends BaseActivity {
     private String minecraftVersion;
     private String selectedLoader = "";
 
+    private int dp(float value) {
+        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    private android.graphics.drawable.GradientDrawable panel(int color, int radius) {
+        android.graphics.drawable.GradientDrawable drawable = new android.graphics.drawable.GradientDrawable();
+        drawable.setColor(color);
+        drawable.setCornerRadius(dp(radius));
+        drawable.setStroke(dp(1), 0xFF393044);
+        return drawable;
+    }
+
+    private TextView text(String value, int size, int color) {
+        TextView view = new TextView(this);
+        view.setText(value);
+        view.setTextSize(size);
+        view.setTextColor(color);
+        return view;
+    }
+
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         setTitle("VRX Mod Installer");
@@ -53,34 +73,91 @@ public class VRXModInstallerActivity extends BaseActivity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(18, 16, 18, 12);
-        root.setBackgroundColor(0xFF151515);
-        TextView heading = new TextView(this);
-        heading.setText("VRX MOD INSTALLER");
-        heading.setTextColor(0xFFFFFFFF);
-        heading.setTextSize(22);
-        root.addView(heading, new LinearLayout.LayoutParams(-1, 52));
+        root.setPadding(dp(16), dp(12), dp(16), dp(8));
+        root.setBackgroundColor(0xFF100D16);
+
+        LinearLayout hero = new LinearLayout(this);
+        hero.setOrientation(LinearLayout.VERTICAL);
+        hero.setPadding(dp(18), dp(16), dp(18), dp(16));
+        hero.setBackground(panel(0xFF21182D, 20));
+        TextView brand = text("VRX  /  MOD HUB", 12, 0xFFC69AFF);
+        brand.setTypeface(null, 1);
+        hero.addView(brand);
+        TextView heading = text("Discover your\nnext Minecraft mod", 25, 0xFFFFFFFF);
+        heading.setTypeface(null, 1);
+        LinearLayout.LayoutParams headingParams = new LinearLayout.LayoutParams(-1, -2);
+        headingParams.topMargin = dp(8);
+        hero.addView(heading, headingParams);
+        TextView subtitle = text("Find and install mods directly into your active game profile.", 13, 0xFFBDB4C9);
+        LinearLayout.LayoutParams subParams = new LinearLayout.LayoutParams(-1, -2);
+        subParams.topMargin = dp(7);
+        hero.addView(subtitle, subParams);
+        TextView profileInfo = text("PROFILE  •  " + (minecraftVersion == null ? "Default game directory" : "Minecraft " + minecraftVersion), 11, 0xFFE0C9FF);
+        profileInfo.setPadding(dp(10), dp(8), dp(10), dp(8));
+        profileInfo.setBackground(panel(0xFF30223F, 10));
+        LinearLayout.LayoutParams profileParams = new LinearLayout.LayoutParams(-2, -2);
+        profileParams.topMargin = dp(14);
+        hero.addView(profileInfo, profileParams);
+        root.addView(hero, new LinearLayout.LayoutParams(-1, -2));
+
+        TextView searchLabel = text("SEARCH MODS", 12, 0xFFD8C9E8);
+        searchLabel.setTypeface(null, 1);
+        LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(-1, -2);
+        labelParams.topMargin = dp(18);
+        labelParams.bottomMargin = dp(7);
+        root.addView(searchLabel, labelParams);
 
         LinearLayout searchRow = new LinearLayout(this);
-        searchRow.setOrientation(LinearLayout.HORIZONTAL);
+        searchRow.setGravity(Gravity.CENTER_VERTICAL);
+        searchRow.setPadding(dp(10), 0, dp(6), 0);
+        searchRow.setBackground(panel(0xFF211C29, 14));
         searchBox = new EditText(this);
         searchBox.setSingleLine(true);
-        searchBox.setHint("Search Minecraft mods...");
+        searchBox.setTextSize(15);
+        searchBox.setPadding(dp(8), 0, dp(8), 0);
+        searchBox.setHint("Search mods, e.g. Sodium...");
         searchBox.setTextColor(0xFFFFFFFF);
-        searchBox.setHintTextColor(0xFFAAAAAA);
-        searchBox.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF9C65D6));
-        searchRow.addView(searchBox, new LinearLayout.LayoutParams(0, 54, 1));
+        searchBox.setHintTextColor(0xFF8F849C);
+        searchBox.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        searchRow.addView(searchBox, new LinearLayout.LayoutParams(0, dp(52), 1));
         Button search = new Button(this);
         search.setText("SEARCH");
-        searchRow.addView(search, new LinearLayout.LayoutParams(-2, 54));
+        search.setTextSize(12);
+        search.setTextColor(0xFFFFFFFF);
+        search.setAllCaps(false);
+        search.setBackground(panel(0xFF8646C7, 12));
+        searchRow.addView(search, new LinearLayout.LayoutParams(dp(100), dp(42)));
         root.addView(searchRow);
 
+        LinearLayout filterPanel = new LinearLayout(this);
+        filterPanel.setOrientation(LinearLayout.VERTICAL);
+        filterPanel.setPadding(dp(12), dp(8), dp(12), dp(8));
+        filterPanel.setBackground(panel(0xFF1C1723, 14));
+        LinearLayout.LayoutParams filterParams = new LinearLayout.LayoutParams(-1, -2);
+        filterParams.topMargin = dp(10);
+        root.addView(filterPanel, filterParams);
+        TextView filterLabel = text("MOD LOADER FILTER", 10, 0xFFAFA2BC);
+        filterLabel.setTypeface(null, 1);
+        filterPanel.addView(filterLabel);
         Spinner loaderSpinner = new Spinner(this);
         String[] loaderOptions = {"Any mod loader", "Fabric", "Forge", "NeoForge", "Quilt"};
-        ArrayAdapter<String> loaderAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, loaderOptions);
+        ArrayAdapter<String> loaderAdapter = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, loaderOptions) {
+            @Override public View getView(int position, View convertView, android.view.ViewGroup parent) {
+                TextView view = (TextView) super.getView(position, convertView, parent);
+                view.setTextColor(0xFFFFFFFF);
+                view.setTextSize(14);
+                return view;
+            }
+            @Override public View getDropDownView(int position, View convertView, android.view.ViewGroup parent) {
+                TextView view = (TextView) super.getDropDownView(position, convertView, parent);
+                view.setTextColor(0xFF241B2D);
+                view.setPadding(dp(14), dp(12), dp(14), dp(12));
+                return view;
+            }
+        };
         loaderAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         loaderSpinner.setAdapter(loaderAdapter);
-        root.addView(loaderSpinner, new LinearLayout.LayoutParams(-1, 48));
+        filterPanel.addView(loaderSpinner, new LinearLayout.LayoutParams(-1, dp(42)));
         loaderSpinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
             @Override public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
                 selectedLoader = position == 0 ? "" : loaderOptions[position].toLowerCase(java.util.Locale.ROOT);
@@ -88,18 +165,24 @@ public class VRXModInstallerActivity extends BaseActivity {
             @Override public void onNothingSelected(android.widget.AdapterView<?> parent) { selectedLoader = ""; }
         });
 
-        status = new TextView(this);
-        status.setText("Search mods from Modrinth. " + (minecraftVersion == null ? "Choose a Minecraft profile for version filtering." : "Profile version: Minecraft " + minecraftVersion));
-        status.setTextColor(0xFFBBBBBB);
-        status.setPadding(4, 12, 4, 12);
-        root.addView(status);
+        LinearLayout statusRow = new LinearLayout(this);
+        statusRow.setGravity(Gravity.CENTER_VERTICAL);
+        statusRow.setPadding(dp(4), dp(12), dp(4), dp(8));
+        status = text("READY  •  Search Modrinth to explore mods", 12, 0xFFBDB4C9);
+        statusRow.addView(status, new LinearLayout.LayoutParams(0, -2, 1));
+        root.addView(statusRow);
 
         ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(false);
+        scroll.setVerticalScrollBarEnabled(true);
+        scroll.setClipToPadding(false);
         results = new LinearLayout(this);
         results.setOrientation(LinearLayout.VERTICAL);
-        scroll.addView(results);
+        results.setPadding(0, dp(2), 0, dp(16));
+        scroll.addView(results, new ScrollView.LayoutParams(-1, -2));
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(root);
+
         search.setOnClickListener(v -> searchMods());
         searchBox.setOnEditorActionListener((v, actionId, event) -> { searchMods(); return true; });
     }
@@ -142,25 +225,47 @@ public class VRXModInstallerActivity extends BaseActivity {
     private void addResult(String title, String description, String projectId) {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(14, 12, 14, 12);
-        card.setBackgroundColor(0xFF25212B);
+        card.setPadding(dp(15), dp(14), dp(15), dp(13));
+        card.setBackground(panel(0xFF211B2A, 17));
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
-        params.setMargins(0, 5, 0, 5);
+        params.setMargins(0, dp(5), 0, dp(7));
         results.addView(card, params);
-        TextView name = new TextView(this);
-        name.setText(title);
-        name.setTextColor(0xFFFFFFFF);
-        name.setTextSize(17);
+
+        LinearLayout top = new LinearLayout(this);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        TextView icon = text("✦", 22, 0xFFD3A7FF);
+        icon.setGravity(Gravity.CENTER);
+        icon.setBackground(panel(0xFF38264C, 12));
+        top.addView(icon, new LinearLayout.LayoutParams(dp(42), dp(42)));
+        LinearLayout titleArea = new LinearLayout(this);
+        titleArea.setOrientation(LinearLayout.VERTICAL);
+        titleArea.setPadding(dp(11), 0, 0, 0);
+        TextView name = text(title, 16, 0xFFFFFFFF);
         name.setTypeface(null, 1);
-        card.addView(name);
-        TextView detail = new TextView(this);
-        detail.setText(description);
-        detail.setTextColor(0xFFBBBBBB);
+        titleArea.addView(name);
+        TextView source = text("MODRINTH PROJECT", 9, 0xFFB58BDA);
+        source.setTypeface(null, 1);
+        LinearLayout.LayoutParams sourceParams = new LinearLayout.LayoutParams(-2, -2);
+        sourceParams.topMargin = dp(3);
+        titleArea.addView(source, sourceParams);
+        top.addView(titleArea, new LinearLayout.LayoutParams(0, -2, 1));
+        card.addView(top);
+
+        TextView detail = text(description == null || description.trim().isEmpty() ? "No description provided." : description, 12, 0xFFBEB5C8);
         detail.setMaxLines(3);
-        card.addView(detail);
+        LinearLayout.LayoutParams detailParams = new LinearLayout.LayoutParams(-1, -2);
+        detailParams.topMargin = dp(11);
+        card.addView(detail, detailParams);
+
         Button install = new Button(this);
-        install.setText("INSTALL LATEST");
-        card.addView(install);
+        install.setText("↓   INSTALL MOD");
+        install.setTextSize(12);
+        install.setAllCaps(false);
+        install.setTextColor(0xFFFFFFFF);
+        install.setBackground(panel(0xFF8245C2, 12));
+        LinearLayout.LayoutParams installParams = new LinearLayout.LayoutParams(-1, dp(44));
+        installParams.topMargin = dp(12);
+        card.addView(install, installParams);
         install.setOnClickListener(v -> installMod(projectId, title, install));
     }
 
