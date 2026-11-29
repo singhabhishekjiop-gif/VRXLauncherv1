@@ -516,15 +516,9 @@ public class MinecraftDownloader {
         }
         
         private void downloadFile() throws Exception {
-            // Offline/local profiles may fetch public metadata, assets and libraries.
-            // The Minecraft client JAR itself must already be present for offline play.
-            boolean isMinecraftClientJar = mTargetPath.getName().endsWith(".jar")
-                    && mTargetPath.getParentFile() != null
-                    && (mTargetPath.getParentFile().getName() + ".jar").equals(mTargetPath.getName());
-            if(isLocalProfile && isMinecraftClientJar){
-                throw new RuntimeException("Minecraft client files are missing. Offline accounts can play versions that are already installed; install this version with a licensed account first.");
-            }
-
+            // Minecraft version files (including the client JAR) are fetched from the
+            // official version metadata URL. Offline profiles may download these public
+            // game files; this does not authenticate an account or grant online access.
             try {
                 DownloadUtils.ensureSha1(mTargetPath, mTargetSha1, () -> {
                     DownloadMirror.downloadFileMirrored(mDownloadClass, mTargetUrl, mTargetPath,
