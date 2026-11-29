@@ -7,6 +7,8 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.Spinner;
+import android.widget.ArrayAdapter;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -34,6 +36,7 @@ public class VRXModInstallerActivity extends BaseActivity {
     private TextView status;
     private File modsDir;
     private String minecraftVersion;
+    private String selectedLoader = "";
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -71,6 +74,19 @@ public class VRXModInstallerActivity extends BaseActivity {
         search.setText("SEARCH");
         searchRow.addView(search, new LinearLayout.LayoutParams(-2, 54));
         root.addView(searchRow);
+
+        Spinner loaderSpinner = new Spinner(this);
+        String[] loaderOptions = {"Any mod loader", "Fabric", "Forge", "NeoForge", "Quilt"};
+        ArrayAdapter<String> loaderAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, loaderOptions);
+        loaderAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        loaderSpinner.setAdapter(loaderAdapter);
+        root.addView(loaderSpinner, new LinearLayout.LayoutParams(-1, 48));
+        loaderSpinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
+                selectedLoader = position == 0 ? "" : loaderOptions[position].toLowerCase(java.util.Locale.ROOT);
+            }
+            @Override public void onNothingSelected(android.widget.AdapterView<?> parent) { selectedLoader = ""; }
+        });
 
         status = new TextView(this);
         status.setText("Search mods from Modrinth. " + (minecraftVersion == null ? "Choose a Minecraft profile for version filtering." : "Profile version: Minecraft " + minecraftVersion));
@@ -156,7 +172,7 @@ public class VRXModInstallerActivity extends BaseActivity {
             File destination = null;
             try {
                 String versionFilter = minecraftVersion == null ? "" : "?game_versions=" + URLEncoder.encode("[\"" + minecraftVersion + "\"]", "UTF-8");
-                JSONArray versions = getArray("https://api.modrinth.com/v2/project/" + projectId + "/version" + versionFilter);
+                JSONArray versions = getArray("https://api.modrinth.com/v2/project/" + projectId + "/version" + (versionFilter.length() > 1 ? versionFilter.toString() : ""));
                 JSONObject selectedFile = null;
                 for (int i = 0; i < versions.length() && selectedFile == null; i++) {
                     JSONObject version = versions.optJSONObject(i);
