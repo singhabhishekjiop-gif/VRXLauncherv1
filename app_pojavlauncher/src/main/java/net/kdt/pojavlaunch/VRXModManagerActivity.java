@@ -61,7 +61,7 @@ public class VRXModManagerActivity extends BaseActivity {
         root.addView(importButton, new LinearLayout.LayoutParams(-1, 52));
         importButton.setOnClickListener(v -> {
             Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-            intent.setType("application/java-archive");
+            intent.setType("*/*");
             intent.addCategory(Intent.CATEGORY_OPENABLE);
             startActivityForResult(intent, 741);
         });
@@ -116,6 +116,10 @@ public class VRXModManagerActivity extends BaseActivity {
         String targetName = name.toLowerCase().endsWith(".jar.disabled")
                 ? name.substring(0, name.length() - ".disabled".length()) : name + ".disabled";
         File target = new File(modsDir, targetName);
+        if (target.exists()) {
+            Toast.makeText(this, "A mod with that name already exists", Toast.LENGTH_SHORT).show();
+            return;
+        }
         if (file.renameTo(target)) {
             Toast.makeText(this, targetName.endsWith(".disabled") ? "Mod disabled" : "Mod enabled", Toast.LENGTH_SHORT).show();
         } else {
@@ -125,6 +129,7 @@ public class VRXModManagerActivity extends BaseActivity {
     }
 
     private void confirmDelete(int position) {
+        if (position < 0 || position >= mods.size()) return;
         File file = mods.get(position);
         new AlertDialog.Builder(this).setTitle("Delete mod?")
                 .setMessage("Remove " + file.getName() + " from this profile?")
@@ -143,6 +148,10 @@ public class VRXModManagerActivity extends BaseActivity {
         String name = queryName(uri);
         if (!name.toLowerCase().endsWith(".jar")) {
             Toast.makeText(this, "Please select a .jar mod file", Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (!modsDir.exists() && !modsDir.mkdirs()) {
+            Toast.makeText(this, "Could not create mods folder", Toast.LENGTH_LONG).show();
             return;
         }
         File destination = new File(modsDir, name);
