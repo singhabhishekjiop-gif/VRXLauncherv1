@@ -81,7 +81,7 @@ jobs:
           wget -O repackjre.sh \
             https://raw.githubusercontent.com/AngelAuraMC/angelauramc-openjdk-build/buildjre17-21/9_repackjre.sh
           for arch in arm arm64 x86 x86_64; do
-            cp "jre17-download/jre17-android-${arch}.tar.xz" "jre17-download/jre17-android-${arch}-release.tar.xz"
+            cp "jre21-download/jre21-android-${arch}.tar.xz" "jre21-download/jre21-android-${arch}-release.tar.xz"
           done
           chmod +x repackjre.sh
           TARGET_VERSION=21 ./repackjre.sh "$PWD/jre21-download" "$PWD/app_pojavlauncher/src/main/assets/components/jre-21"
