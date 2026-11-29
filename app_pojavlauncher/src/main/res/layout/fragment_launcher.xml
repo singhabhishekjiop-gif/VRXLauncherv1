@@ -78,7 +78,7 @@ android:drawableStart="@drawable/ic_menu_install_jar"
 android:text="@string/main_install_jar_file"
 android:textColor="#FFFFFF"
 android:backgroundTint="#202020"
-app:layout_constraintTop_toBottomOf="@id/custom_control_button"/>
+app:layout_constraintTop_toBottomOf="@id/vrx_mod_manager_button"/>
 <com.kdt.mcgui.LauncherMenuButton
 android:id="@+id/share_logs_button"
 style="@style/LauncherMenuButton.Universal"
