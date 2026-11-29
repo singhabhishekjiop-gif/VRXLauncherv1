@@ -50,27 +50,38 @@ jobs:
           branch: buildjre8
           name: jre8-pojav
 
-      # Download JRE 17
-      - name: Download JRE 17
-        uses: dawidd6/action-download-artifact@v9
-        with:
-          workflow: build.yml
-          path: app_pojavlauncher/src/main/assets/components/jre-new
-          workflow_conclusion: completed
-          repo: AngelAuraMC/angelauramc-openjdk-build
-          branch: buildjre17-21
-          name: jre17-pojav
+      # Build JRE 17 binpack from the published architecture archives
+      - name: Download and package JRE 17
+        shell: bash
+        run: |
+          set -e
+          mkdir -p jre17-download
+          for arch in arm arm64 x86 x86_64; do
+            wget -O "jre17-download/jre17-android-${arch}.tar.xz" \
+              "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download_jre17/jre17-android-${arch}.tar.xz"
+          done
+          wget -O repackjre.sh \
+            https://raw.githubusercontent.com/AngelAuraMC/angelauramc-openjdk-build/buildjre17-21/9_repackjre.sh
+          # The release assets omit the "-release" suffix used by the upstream script.
+          sed -i 's/-\*release\.tar\.xz/-*.tar.xz/' repackjre.sh
+          chmod +x repackjre.sh
+          TARGET_VERSION=17 ./repackjre.sh "$PWD/jre17-download" "$PWD/app_pojavlauncher/src/main/assets/components/jre-new"
 
-      # Download JRE 21
-      - name: Download JRE 21
-        uses: dawidd6/action-download-artifact@v9
-        with:
-          workflow: build.yml
-          path: app_pojavlauncher/src/main/assets/components/jre-21
-          workflow_conclusion: completed
-          repo: AngelAuraMC/angelauramc-openjdk-build
-          branch: buildjre17-21
-          name: jre21-pojav
+      # Build JRE 21 binpack from the published architecture archives
+      - name: Download and package JRE 21
+        shell: bash
+        run: |
+          set -e
+          mkdir -p jre21-download
+          for arch in arm arm64 x86 x86_64; do
+            wget -O "jre21-download/jre21-android-${arch}.tar.xz" \
+              "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download_jre21/jre21-android-${arch}.tar.xz"
+          done
+          wget -O repackjre.sh \
+            https://raw.githubusercontent.com/AngelAuraMC/angelauramc-openjdk-build/buildjre17-21/9_repackjre.sh
+          sed -i 's/-\*release\.tar\.xz/-*.tar.xz/' repackjre.sh
+          chmod +x repackjre.sh
+          TARGET_VERSION=21 ./repackjre.sh "$PWD/jre21-download" "$PWD/app_pojavlauncher/src/main/assets/components/jre-21"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
