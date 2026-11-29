@@ -44,6 +44,7 @@ public class MainMenuFragment extends Fragment {
         Button mCustomControlButton = view.findViewById(R.id.custom_control_button);
         Button mInstallJarButton = view.findViewById(R.id.install_jar_button);
         Button mModManagerButton = view.findViewById(R.id.vrx_mod_manager_button);
+        Button mModInstallerButton = view.findViewById(R.id.vrx_mod_installer_button);
         Button mShareLogsButton = view.findViewById(R.id.share_logs_button);
         Button mOpenDirectoryButton = view.findViewById(R.id.open_files_button);
 
@@ -55,6 +56,7 @@ public class MainMenuFragment extends Fragment {
         mDiscordButton.setOnClickListener(v -> Tools.openURL(requireActivity(), getString(R.string.discord_invite)));
         mCustomControlButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), CustomControlsActivity.class)));
         mModManagerButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), net.kdt.pojavlaunch.VRXModManagerActivity.class)));
+        mModInstallerButton.setOnClickListener(v -> startActivity(new Intent(requireContext(), net.kdt.pojavlaunch.VRXModInstallerActivity.class)));
         mInstallJarButton.setOnClickListener(v -> runInstallerWithConfirmation(false));
         mInstallJarButton.setOnLongClickListener(v->{
             runInstallerWithConfirmation(true);
