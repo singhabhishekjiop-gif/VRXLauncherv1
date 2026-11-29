@@ -99,8 +99,10 @@ public class VRXModInstallerActivity extends BaseActivity {
         worker.execute(() -> {
             try {
                 String encoded = URLEncoder.encode(query, "UTF-8");
+                String facets = "[[\"project_type:mod\"]" + (minecraftVersion == null ? "" : ",[\"versions:" + minecraftVersion + "\"]") + "]";
+                String encodedFacets = URLEncoder.encode(facets, "UTF-8");
                 JSONObject response = getJson("https://api.modrinth.com/v2/search?query=" + encoded
-                        + "&facets=%5B%5B%22project_type%3Amod%22%5D%5D&limit=30");
+                        + "&facets=" + encodedFacets + "&limit=30");
                 JSONArray hits = response.getJSONArray("hits");
                 runOnUiThread(() -> {
                     status.setText(hits.length() + " results • Modrinth");
@@ -153,7 +155,8 @@ public class VRXModInstallerActivity extends BaseActivity {
         worker.execute(() -> {
             File destination = null;
             try {
-                String versionFilter = minecraftVersion == null ? "" : "?game_versions=" + URLEncoder.encode("[\\""+minecraftVersion+"\\"]", "UTF-8");\n                JSONArray versions = getArray("https://api.modrinth.com/v2/project/" + projectId + "/version" + versionFilter);
+                String versionFilter = minecraftVersion == null ? "" : "?game_versions=" + URLEncoder.encode("[\"" + minecraftVersion + "\"]", "UTF-8");
+                JSONArray versions = getArray("https://api.modrinth.com/v2/project/" + projectId + "/version" + versionFilter);
                 JSONObject selectedFile = null;
                 for (int i = 0; i < versions.length() && selectedFile == null; i++) {
                     JSONObject version = versions.optJSONObject(i);
