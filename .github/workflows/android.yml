@@ -1,26 +1,20 @@
-name: Android CI
+name : Android CI
 
 on:
-  pull_request:
-    branches-ignore:
-      - 'l10n_v3_openjdk2'
-    types: [opened, reopened]
-
   push:
-    branches-ignore:
-      - 'l10n_v3_openjdk2'
-
+    branches:
+      - v3_openjdk
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   build:
     runs-on: ubuntu-22.04
 
     env:
-      GPLAY_KEYSTORE_PASSWORD: ${{ secrets.GPLAY_KEYSTORE_PASSWORD }}
       CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
 
     steps:
@@ -35,12 +29,45 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Get LTW
+      - name: Install dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y wget
+
+      - name: Get LTW
+        run: |
           cd app_pojavlauncher/libs
           wget https://github.com/PojavLauncherTeam/LTW/releases/latest/download/ltw-release.aar
+
+      - name: Download JRE 8
+        uses: dawidd6/action-download-artifact@v9
+        with:
+          workflow: build.yml
+          path: app_pojavlauncher/src/main/assets/components/jre
+          workflow_conclusion: success
+          repo: PojavLauncherTeam/android-openjdk-build-multiarch
+          branch: buildjre8
+          name: jre8-pojav
+
+      - name: Download JRE 17
+        uses: dawidd6/action-download-artifact@v9
+        with:
+          workflow: build.yml
+          path: app_pojavlauncher/src/main/assets/components/jre-new
+          workflow_conclusion: success
+          repo: PojavLauncherTeam/android-openjdk-build-multiarch
+          branch: buildjre17-21
+          name: jre17-pojav
+
+      - name: Download JRE 21
+        uses: dawidd6/action-download-artifact@v9
+        with:
+          workflow: build.yml
+          path: app_pojavlauncher/src/main/assets/components/jre-21
+          workflow_conclusion: success
+          repo: PojavLauncherTeam/android-openjdk-build-multiarch
+          branch: buildjre17-21
+          name: jre21-pojav
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -60,22 +87,59 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Build Debug APK
+      - name: Build four APKs
+        shell: bash
         run: |
+          set -e
+
           gradle :app_pojavlauncher:assembleDebug --no-daemon
+
           mkdir -p out
-          cp app_pojavlauncher/build/outputs/apk/debug/app_pojavlauncher-debug.apk out/app-debug.apk
 
-      - name: Generate MD5
-        run: |
-          md5sum out/app-debug.apk > out/app-debug.md5
+          APK_DIR="app_pojavlauncher/build/outputs/apk/debug"
 
-      - name: Upload APK
+          ARM=$(find "$APK_DIR" -type f -name '*armeabi-v7a*debug*.apk' -print -quit)
+          ARM64=$(find "$APK_DIR" -type f -name '*arm64-v8a*debug*.apk' -print -quit)
+          X86=$(find "$APK_DIR" -type f -name '*x86-debug*.apk' ! -name '*x86_64*' -print -quit)
+          X86_64=$(find "$APK_DIR" -type f -name '*x86_64*debug*.apk' -print -quit)
+
+          test -n "$ARM"
+          test -n "$ARM64"
+          test -n "$X86"
+          test -n "$X86_64"
+
+          cp "$ARM" out/VRX-Debug-ARM.apk
+          cp "$ARM64" out/VRX-Debug-ARM64.apk
+          cp "$X86" out/VRX-Debug-x86.apk
+          cp "$X86_64" out/VRX-Debug-x86_64.apk
+
+          ls -lh out/
+
+      - name: Upload ARM
         uses: actions/upload-artifact@v4
         with:
-          name: VRX-Launcher-Debug
-          path: |
-            out/app-debug.apk
-            out/app-debug.md5
-            
+          name: VRX-Launcher-Debug-ARM
+          path: out/VRX-Debug-ARM.apk
+          if-no-files-found: error
 
+      - name: Upload ARM64
+        uses: actions/upload-artifact@v4
+        with:
+          name: VRX-Launcher-Debug-ARM64
+          path: out/VRX-Debug-ARM64.apk
+          if-no-files-found: error
+
+      - name: Upload x86
+        uses: actions/upload-artifact@v4
+        with:
+          name: VRX-Launcher-Debug-x86
+          path: out/VRX-Debug-x86.apk
+          if-no-files-found: error
+
+      - name: Upload x86_64
+        uses: actions/upload-artifact@v4
+        with:
+          name: VRX-Launcher-Debug-x86_64
+          path: out/VRX-Debug-x86_64.apk
+          if-no-files-found: error
+          
