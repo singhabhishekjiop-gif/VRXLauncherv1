@@ -33,6 +33,7 @@ public class VRXModInstallerActivity extends BaseActivity {
     private EditText searchBox;
     private TextView status;
     private File modsDir;
+    private String minecraftVersion;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -42,6 +43,8 @@ public class VRXModInstallerActivity extends BaseActivity {
         MinecraftProfile profile = LauncherProfiles.mainProfileJson == null ? null :
                 LauncherProfiles.mainProfileJson.profiles.get(key);
         File gameDir = profile == null ? new File(Tools.DIR_GAME_NEW) : Tools.getGameDirPath(profile);
+        minecraftVersion = profile == null ? null : profile.lastVersionId;
+        if (minecraftVersion != null && (minecraftVersion.startsWith("latest-") || minecraftVersion.trim().isEmpty())) minecraftVersion = null;
         modsDir = new File(gameDir, "mods");
         if (!modsDir.exists()) modsDir.mkdirs();
 
@@ -70,7 +73,7 @@ public class VRXModInstallerActivity extends BaseActivity {
         root.addView(searchRow);
 
         status = new TextView(this);
-        status.setText("Search mods from Modrinth. Select a result to install its latest file.");
+        status.setText("Search mods from Modrinth. " + (minecraftVersion == null ? "Choose a Minecraft profile for version filtering." : "Profile version: Minecraft " + minecraftVersion));
         status.setTextColor(0xFFBBBBBB);
         status.setPadding(4, 12, 4, 12);
         root.addView(status);
@@ -150,7 +153,7 @@ public class VRXModInstallerActivity extends BaseActivity {
         worker.execute(() -> {
             File destination = null;
             try {
-                JSONArray versions = getArray("https://api.modrinth.com/v2/project/" + projectId + "/version");
+                String versionFilter = minecraftVersion == null ? "" : "?game_versions=" + URLEncoder.encode("[\\""+minecraftVersion+"\\"]", "UTF-8");\n                JSONArray versions = getArray("https://api.modrinth.com/v2/project/" + projectId + "/version" + versionFilter);
                 JSONObject selectedFile = null;
                 for (int i = 0; i < versions.length() && selectedFile == null; i++) {
                     JSONObject version = versions.optJSONObject(i);
