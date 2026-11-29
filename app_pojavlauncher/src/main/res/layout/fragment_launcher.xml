@@ -131,4 +131,4 @@ android:text="@string/main_play"
 android:textColor="#FFFFFF"
 android:backgroundTint="#B00020"
 app:layout_constraintBottom_toBottomOf="parent"/>
-</androidx.constraintlayout.widget.ConstraintLayout
+</androidx.constraintlayout.widget.ConstraintLayout>
