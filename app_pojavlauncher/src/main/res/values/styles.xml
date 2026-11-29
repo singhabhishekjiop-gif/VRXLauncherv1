@@ -1,16 +1,25 @@
+
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Light or not? -->
+
+    <!-- VRX Blood Red & Black Edition -->
+
     <style name="AppTheme" parent="@style/Theme.AppCompat.NoActionBar">
         <item name="windowNoTitle">true</item>
         <item name="windowActionBar">false</item>
         <item name="android:windowContentOverlay">@null</item>
+
+        <item name="android:windowBackground">@color/background_app</item>
         <item name="android:statusBarColor">@color/background_status_bar</item>
         <item name="android:navigationBarColor">@color/background_app</item>
+
+        <item name="colorAccent">#B00020</item>
+        <item name="colorControlActivated">#E00025</item>
+        <item name="colorControlHighlight">#66B00020</item>
+        <item name="colorButtonNormal">#292929</item>
+
         <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Material</item>
-
         <item name="android:textSize">@dimen/_12ssp</item>
-
     </style>
 
     <style name="LauncherFragment_Divider">
@@ -21,6 +30,7 @@
 
     <style name="LauncherMenuButton" parent="Widget.AppCompat.Button">
         <item name="android:background">?android:attr/selectableItemBackground</item>
+        <item name="android:textColor">#E00025</item>
     </style>
 
     <style name="LauncherMenuButton.Universal" parent="LauncherMenuButton">
@@ -34,9 +44,11 @@
     </style>
 
     <item name="dimension_tracker" type="id" />
+
     <style name="DimensionTracker">
         <item name="android:id">@id/dimension_tracker</item>
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">match_parent</item>
     </style>
+
 </resources>
