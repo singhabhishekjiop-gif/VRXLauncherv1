@@ -63,7 +63,7 @@ jobs:
           wget -O repackjre.sh \
             https://raw.githubusercontent.com/AngelAuraMC/angelauramc-openjdk-build/buildjre17-21/9_repackjre.sh
           # The release assets omit the "-release" suffix used by the upstream script.
-          sed -i 's/-\*release\.tar\.xz/-*.tar.xz/' repackjre.sh
+          sed -i 's/jre\${TARGET_VERSION}-android-\$2-\*release\.tar\.xz/jre\${TARGET_VERSION}-android-\$2.tar.xz/' repackjre.sh
           chmod +x repackjre.sh
           TARGET_VERSION=17 ./repackjre.sh "$PWD/jre17-download" "$PWD/app_pojavlauncher/src/main/assets/components/jre-new"
 
@@ -79,7 +79,7 @@ jobs:
           done
           wget -O repackjre.sh \
             https://raw.githubusercontent.com/AngelAuraMC/angelauramc-openjdk-build/buildjre17-21/9_repackjre.sh
-          sed -i 's/-\*release\.tar\.xz/-*.tar.xz/' repackjre.sh
+          sed -i 's/jre\${TARGET_VERSION}-android-\$2-\*release\.tar\.xz/jre\${TARGET_VERSION}-android-\$2.tar.xz/' repackjre.sh
           chmod +x repackjre.sh
           TARGET_VERSION=21 ./repackjre.sh "$PWD/jre21-download" "$PWD/app_pojavlauncher/src/main/assets/components/jre-21"
 
