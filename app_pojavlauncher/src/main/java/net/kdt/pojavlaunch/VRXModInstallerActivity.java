@@ -28,6 +28,9 @@ import java.net.URL;
 import java.net.URLEncoder;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.security.MessageDigest;
+import java.util.Locale;
+import java.util.zip.ZipFile;
 
 public class VRXModInstallerActivity extends BaseActivity {
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
@@ -69,7 +72,11 @@ public class VRXModInstallerActivity extends BaseActivity {
         minecraftVersion = profile == null ? null : profile.lastVersionId;
         if (minecraftVersion != null && (minecraftVersion.startsWith("latest-") || minecraftVersion.trim().isEmpty())) minecraftVersion = null;
         modsDir = new File(gameDir, "mods");
-        if (!modsDir.exists()) modsDir.mkdirs();
+        if (!modsDir.exists() && !modsDir.mkdirs()) {
+            Toast.makeText(this, "Could not create the mods folder", Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -311,7 +318,9 @@ public class VRXModInstallerActivity extends BaseActivity {
                         .replaceAll("[^a-zA-Z0-9._-]", "_");
                 destination = new File(modsDir, filename);
                 if (destination.exists()) destination = new File(modsDir, System.currentTimeMillis() + "_" + filename);
-                download(selectedFile.getString("url"), destination);
+                JSONObject hashes = selectedFile.optJSONObject("hashes");
+                String expectedSha512 = hashes == null ? null : hashes.optString("sha512", null);
+                download(selectedFile.getString("url"), destination, expectedSha512);
                 File installed = destination;
                 runOnUiThread(() -> {
                     button.setText("INSTALLED");
@@ -357,8 +366,13 @@ public class VRXModInstallerActivity extends BaseActivity {
         }
     }
 
-    private void download(String address, File destination) throws Exception {
-        HttpURLConnection connection = (HttpURLConnection) new URL(address).openConnection();
+    private void download(String address, File destination, String expectedSha512) throws Exception {
+        URL downloadUrl = new URL(address);
+        if (!"https".equalsIgnoreCase(downloadUrl.getProtocol()) ||
+                !(downloadUrl.getHost().equalsIgnoreCase("cdn.modrinth.com") || downloadUrl.getHost().endsWith(".modrinth.com"))) {
+            throw new Exception("Untrusted download URL");
+        }
+        HttpURLConnection connection = (HttpURLConnection) downloadUrl.openConnection();
         connection.setConnectTimeout(15000);
         connection.setReadTimeout(30000);
         connection.setRequestProperty("User-Agent", "VRXLauncher/1.0");
@@ -374,6 +388,15 @@ public class VRXModInstallerActivity extends BaseActivity {
                 out.getFD().sync();
             }
             if (!temporary.isFile() || temporary.length() == 0) throw new Exception("Downloaded file is empty");
+            if (expectedSha512 != null && !expectedSha512.isEmpty()) {
+                String actualHash = sha512(temporary);
+                if (!expectedSha512.equalsIgnoreCase(actualHash)) throw new Exception("File checksum verification failed");
+            }
+            try (ZipFile jar = new ZipFile(temporary)) {
+                if (jar.size() == 0) throw new Exception("Downloaded JAR is empty or invalid");
+            } catch (java.util.zip.ZipException invalidJar) {
+                throw new Exception("Downloaded file is not a valid JAR");
+            }
             if (!temporary.renameTo(destination)) {
                 try (InputStream in = new java.io.FileInputStream(temporary);
                      FileOutputStream out = new FileOutputStream(destination)) {
@@ -389,6 +412,18 @@ public class VRXModInstallerActivity extends BaseActivity {
         } finally {
             connection.disconnect();
         }
+    }
+
+    private String sha512(File file) throws Exception {
+        MessageDigest digest = MessageDigest.getInstance("SHA-512");
+        try (InputStream input = new BufferedInputStream(new java.io.FileInputStream(file))) {
+            byte[] buffer = new byte[16384];
+            int count;
+            while ((count = input.read(buffer)) != -1) digest.update(buffer, 0, count);
+        }
+        StringBuilder result = new StringBuilder();
+        for (byte value : digest.digest()) result.append(String.format(Locale.ROOT, "%02x", value & 0xff));
+        return result.toString();
     }
 
     private void showStatus(String message) {
