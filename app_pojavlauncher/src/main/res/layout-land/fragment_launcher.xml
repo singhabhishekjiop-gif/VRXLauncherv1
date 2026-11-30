@@ -5,18 +5,17 @@
     android:id="@+id/fragment_menu_main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#090A0D">
+    android:background="#0B0713">
 
-    <!-- Wide landscape header -->
     <LinearLayout
         android:id="@+id/vrx_top_bar"
         android:layout_width="0dp"
-        android:layout_height="58dp"
+        android:layout_height="60dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="18dp"
-        android:paddingEnd="18dp"
-        android:background="#111318"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:background="#120B1D"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -25,59 +24,55 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="VRX  /  LAUNCHER"
-            android:textColor="#F4F5F7"
+            android:textColor="#FFFFFF"
             android:textSize="22sp"
             android:textStyle="bold"
             android:letterSpacing="0.08"/>
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
+            android:paddingStart="13dp"
+            android:paddingEnd="13dp"
             android:paddingTop="8dp"
             android:paddingBottom="8dp"
-            android:background="#252932"
+            android:background="#2A1740"
             android:text="JAVA EDITION"
-            android:textColor="#C8CBD3"
+            android:textColor="#DCC1FF"
             android:textSize="10sp"
             android:textStyle="bold"/>
     </LinearLayout>
 
-    <!-- Main two-column dashboard -->
     <LinearLayout
         android:id="@+id/vrx_dashboard"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="10dp"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="12dp"
         android:gravity="center"
         app:layout_constraintTop_toBottomOf="@id/vrx_top_bar"
         app:layout_constraintBottom_toTopOf="@id/vrx_bottom_bar"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <!-- About / profile panel -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1.08"
-            android:layout_marginEnd="8dp"
+            android:layout_marginEnd="9dp"
             android:orientation="vertical"
-            android:background="#15181E"
-            android:padding="14dp">
-
+            android:background="#1A1028"
+            android:padding="16dp">
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="◆  ABOUT VRX"
-                android:textColor="#E5E7EB"
+                android:textColor="#E8D8FF"
                 android:textSize="13sp"
                 android:textStyle="bold"
                 android:letterSpacing="0.08"/>
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
@@ -90,7 +85,7 @@
                     android:layout_width="76dp"
                     android:layout_height="76dp"
                     android:gravity="center"
-                    android:background="#292E37"
+                    android:background="#54258A"
                     android:text="VRX"
                     android:textColor="#FFFFFF"
                     android:textSize="22sp"
@@ -113,23 +108,21 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
                         android:text="Minecraft Java Edition"
-                        android:textColor="#B8BEC8"
+                        android:textColor="#C2B4D4"
                         android:textSize="13sp"/>
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="7dp"
                         android:text="Balanced performance • Android"
-                        android:textColor="#929AA7"
+                        android:textColor="#A99ABF"
                         android:textSize="11sp"/>
                 </LinearLayout>
             </LinearLayout>
-
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="#343943"/>
-
+                android:background="#49345F"/>
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -145,14 +138,14 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="BUILD"
-                        android:textColor="#929AA7"
+                        android:textColor="#A99ABF"
                         android:textSize="10sp"
                         android:textStyle="bold"/>
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="VRX EDITION"
-                        android:textColor="#F1F2F4"
+                        android:textColor="#F7F0FF"
                         android:textSize="14sp"
                         android:textStyle="bold"/>
                 </LinearLayout>
@@ -165,7 +158,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="COMMUNITY"
-                        android:textColor="#929AA7"
+                        android:textColor="#A99ABF"
                         android:textSize="10sp"
                         android:textStyle="bold"/>
                     <com.kdt.mcgui.LauncherMenuButton
@@ -173,7 +166,7 @@
                         style="@style/LauncherMenuButton.Universal"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:backgroundTint="#292E37"
+                        android:backgroundTint="#35204D"
                         android:drawableStart="@drawable/ic_discord"
                         android:text="@string/mcl_button_discord"
                         android:textColor="#FFFFFF"/>
@@ -181,48 +174,43 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Instance / tools panel -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="0.92"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="9dp"
             android:orientation="vertical"
-            android:background="#15181E"
-            android:padding="14dp">
-
+            android:background="#1A1028"
+            android:padding="16dp">
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="◆  YOUR GAME"
-                android:textColor="#E5E7EB"
+                android:textColor="#E8D8FF"
                 android:textSize="13sp"
                 android:textStyle="bold"
                 android:letterSpacing="0.08"/>
-
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:background="#20242C"
+                android:background="#241735"
                 android:layout_marginTop="9dp"
                 android:layout_marginBottom="9dp"
-                android:text="MINECRAFT  JAVA\nSelect a version below and jump in."
-                android:textColor="#DDE0E5"
+                android:text="MINECRAFT  JAVA&#10;Select a version below and jump in."
+                android:textColor="#F0E8FA"
                 android:textSize="17sp"
                 android:textStyle="bold"
                 android:lineSpacingExtra="5dp"/>
-
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="MODS &amp; ADD-ONS"
-                android:textColor="#929AA7"
+                android:textColor="#B69ACF"
                 android:textSize="10sp"
                 android:textStyle="bold"
                 android:letterSpacing="0.08"/>
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -235,7 +223,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginEnd="4dp"
-                    android:backgroundTint="#343A45"
+                    android:backgroundTint="#54258A"
                     android:drawableStart="@drawable/ic_menu_install_jar"
                     android:text="Mod Hub"
                     android:textColor="#FFFFFF"/>
@@ -246,30 +234,28 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginStart="4dp"
-                    android:backgroundTint="#292E37"
+                    android:backgroundTint="#35204D"
                     android:drawableStart="@drawable/ic_menu_install_jar"
                     android:text="Mod Manager"
-                    android:textColor="#F1F2F4"/>
+                    android:textColor="#F7F0FF"/>
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Action dock -->
     <LinearLayout
         android:id="@+id/vrx_bottom_bar"
         android:layout_width="0dp"
-        android:layout_height="62dp"
+        android:layout_height="64dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
         android:paddingTop="5dp"
         android:paddingBottom="5dp"
-        android:background="#101217"
+        android:background="#120B1D"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
-
         <com.kdt.mcgui.LauncherMenuButton
             android:id="@+id/open_files_button"
             style="@style/LauncherMenuButton.Universal"
@@ -277,11 +263,10 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:layout_marginEnd="5dp"
-            android:backgroundTint="#252A32"
+            android:backgroundTint="#2A1740"
             android:drawableStart="@drawable/ic_folder"
             android:text="@string/mcl_button_open_directory"
-            android:textColor="#F1F2F4"/>
-
+            android:textColor="#F7F0FF"/>
         <com.kdt.mcgui.LauncherMenuButton
             android:id="@+id/custom_control_button"
             style="@style/LauncherMenuButton.Universal"
@@ -290,47 +275,42 @@
             android:layout_weight="1"
             android:layout_marginStart="5dp"
             android:layout_marginEnd="10dp"
-            android:backgroundTint="#252A32"
+            android:backgroundTint="#2A1740"
             android:drawableStart="@drawable/ic_menu_custom_controls"
             android:text="@string/mcl_option_customcontrol"
-            android:textColor="#F1F2F4"/>
-
+            android:textColor="#F7F0FF"/>
         <com.kdt.mcgui.mcVersionSpinner
             android:id="@+id/mc_version_spinner"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1.1"
             android:layout_marginEnd="6dp"
-            android:background="#252A32"
+            android:background="#2A1740"
             android:drawableEnd="@drawable/spinner_arrow"
             app:drawableEndPadding="@dimen/_1sdp"
             app:drawableEndSize="@dimen/_12sdp"
             app:drawableStartIntegerScaling="true"
             app:drawableStartSize="@dimen/_32sdp"/>
-
         <ImageButton
             android:id="@+id/edit_profile_button"
             android:layout_width="48dp"
             android:layout_height="match_parent"
             android:layout_marginEnd="8dp"
-            android:background="#252A32"
+            android:background="#2A1740"
             android:src="@drawable/ic_edit_profile"
             android:contentDescription="Edit selected profile"/>
-
         <com.kdt.mcgui.MineButton
             android:id="@+id/play_button"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1.05"
-            android:backgroundTint="#D7DADF"
+            android:backgroundTint="#A855F7"
             android:text="@string/main_play"
             android:textAllCaps="true"
-            android:textColor="#17191D"/>
+            android:textColor="#FFFFFF"/>
     </LinearLayout>
 
-    <!-- Legacy menu hooks required by MainMenuFragment; kept hidden in this redesigned dashboard. -->
-    <Button android:id="@+id/news_button" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
-    <Button android:id="@+id/install_jar_button" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
-    <Button android:id="@+id/share_logs_button" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
-
+    <Button android:id="@+id/news_button" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/>
+    <Button android:id="@+id/install_jar_button" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/>
+    <Button android:id="@+id/share_logs_button" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/>
 </androidx.constraintlayout.widget.ConstraintLayout>
