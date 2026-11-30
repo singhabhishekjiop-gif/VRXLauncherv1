@@ -327,4 +327,10 @@
             android:textAllCaps="true"
             android:textColor="#17191D"/>
     </LinearLayout>
+
+    <!-- Legacy menu hooks required by MainMenuFragment; kept hidden in this redesigned dashboard. -->
+    <Button android:id="@+id/news_button" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+    <Button android:id="@+id/install_jar_button" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+    <Button android:id="@+id/share_logs_button" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>
